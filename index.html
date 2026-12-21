@@ -51,6 +51,15 @@ footer a{color:var(--navy)}
   <p>いいことも、そうでないことも。ジャッジしない3行日記</p>
 </header>
 <main>
+  <p id="limitNote" class="card" style="background:var(--navy);color:var(--cream);text-align:center;margin-bottom:0">このアプリは <b style="color:var(--gold)">2027年1月31日まで</b> 使えます。<br><span style="font-size:13px;color:var(--warm)">書いたものは、それまでに「こよみ」の「まとめて写す」でとっておいてください。</span></p>
+  <section id="endCard" class="card hide" style="border:2px solid var(--gold)">
+    <h2>使える期間は、2027年1月31日で終わりました</h2>
+    <p style="margin:4px 0">使ってくださって、ありがとうございました。<br>新しく書くことはできませんが、これまでに書いたものは、下のボタンで写してとっておけます。</p>
+    <button class="save" onclick="copyAll(true)">書いたものを、まとめて写す</button>
+    <div class="msg" id="msgE"></div>
+    <textarea id="endBox" class="hide" readonly style="margin-top:8px;min-height:160px"></textarea>
+    <p class="note">これからのお知らせは、下の公式LINE「KoKoRo Being」でお届けしています。</p>
+  </section>
   <section id="monthCard" class="card hide" style="border:2px solid var(--gold)">
     <h2 id="monthTitle"></h2>
     <p id="monthText" style="margin:4px 0 0"></p>
@@ -68,6 +77,7 @@ footer a{color:var(--navy)}
     <ol>
       <li>下の「<b>毎日の3行</b>」に、今日のできごと・気持ち・自分への一言を書いて「しまう」を押します。</li>
       <li>「<b>こよみ</b>」で、書いた日に印がつきます。日にちを押すと、その日の3行が読めます。</li>
+      <li>使えるのは <b>2027年1月31日まで</b> です。</li>
       <li>月がかわって最初に開くと、「先月の分を写しておきますか？」と出ます。写してとっておくと安心です。</li>
       <li>「<b>今年のふりかえり</b>」は、12/26の会と同じ書き方を、おうちでもう一度できるページです。</li>
     </ol>
@@ -143,6 +153,7 @@ $("nm").onchange=fillWord;
 const t=db.days[TK];
 if(t){$("ev").value=t.ev;$("fe").value=t.fe;$("wd").value=t.wd}else fillWord();
 function saveDay(){
+  if(isOver())return;
   const now=new Date();
   if(ds(now)!==TK){TK=ds(now);$("todayTitle").textContent=`今日の3行（${now.getMonth()+1}月${now.getDate()}日）`;}
   const e={ev:$("ev").value.trim(),fe:$("fe").value.trim(),wd:$("wd").value.trim()};
@@ -189,13 +200,14 @@ function monthCopy(){
   db.asked=NMK;save();
 }
 function monthLater(){db.asked=NMK;save();$("monthCard").classList.add("hide")}
-function copyAll(){
+function copyAll(end){
   const ks=Object.keys(db.days).sort();
   let t="そのまま帖\n\n";
   ks.forEach(k=>{t+=dayText(k)});
   Object.keys(db.year).sort().forEach(y=>{const o=db.year[y];t+=`${y}年のふりかえり\n`;S.forEach(([n,k])=>{if(o[k+"e"]||o[k+"f"])t+=`${n}：${o[k+"e"]||""}${o[k+"f"]?"（"+o[k+"f"]+"）":""}\n`});if(o.word)t+=`今年の自分へ：${o.word}\n`;if(o.next)t+=`来年の自分：${o.next}\n`;t+="\n"});
-  if(!ks.length&&!Object.keys(db.year).length){$("msg2").textContent="まだ書いたものがありません";return}
-  copyText(t,$("allText"),$("msg2"));
+  const mg=end?$("msgE"):$("msg2");
+  if(!ks.length&&!Object.keys(db.year).length){mg.textContent="この端末には、書いたものが残っていません";return}
+  copyText(t,end?$("endBox"):$("allText"),mg);
 }
 const S=[["1〜3月","s1"],["4〜6月","s2"],["7〜9月","s3"],["10〜12月","s4"]];
 $("seasons").innerHTML=S.map(([n,k])=>`<div class="season"><label style="margin-top:0">${n}</label><textarea id="${k}e" placeholder="できごと（いいことも、そうでないことも）"></textarea><input type="text" id="${k}f" placeholder="そのときの気持ちを一語で" style="margin-top:6px"></div>`).join("");
@@ -203,7 +215,15 @@ const YK=String(today.getMonth()<6?today.getFullYear()-1:today.getFullYear());
 const yr=db.year[YK]||{};
 S.forEach(([,k])=>{$(k+"e").value=yr[k+"e"]||"";$(k+"f").value=yr[k+"f"]||""});
 $("y_word").value=yr.word||"";$("y_next").value=yr.next||"";
+const END=new Date(2027,1,1);
+if(today>=END){
+  ["limitNote","monthCard"].forEach(id=>$(id).classList.add("hide"));
+  document.querySelectorAll("section.how,.tabs,#p1,#p2,#p3").forEach(el=>el.classList.add("hide"));
+  $("endCard").classList.remove("hide");
+}
+function isOver(){if(new Date()>=END){alert("使える期間は、2027年1月31日で終わりました。ページを開き直すと、書いたものを写すボタンが出ます。");return true}return false}
 function saveYear(){
+  if(isOver())return;
   const o={};S.forEach(([,k])=>{o[k+"e"]=$(k+"e").value.trim();o[k+"f"]=$(k+"f").value.trim()});
   o.word=$("y_word").value.trim();o.next=$("y_next").value.trim();
   db.year[YK]=o;if(!save())return;$("msg3").textContent=`${YK}年のふりかえりを、しまいました。`;
