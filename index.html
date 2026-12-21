@@ -95,9 +95,10 @@ footer a{color:var(--navy)}
     <h2 id="todayTitle">今日の3行</h2>
     <label>1. 今日のできごと <small>（いいことも、そうでないことも）</small></label>
     <textarea id="ev" placeholder="例：会議で言いたいことが言えなかった。帰りに見た夕焼けがきれいだった。"></textarea>
-    <label>2. いまの気持ちを一語で <small>（いくつでも）</small></label>
+    <label>2. いまの気持ちを一語で <small>（ボタンから選ぶか、自分のことばで。いくつでも）</small></label>
     <input type="text" id="fe" placeholder="例：くやしい、ほっとした">
     <div class="chips" id="chips"></div>
+    <p class="note" id="feHint" style="margin:4px 0 0"></p>
     <label>3. 自分の名前で、ひとこと</label>
     <input type="text" id="nm" placeholder="呼ばれたい名前（例：あさみ）" style="margin-bottom:6px">
     <textarea id="wd" placeholder="例：あさみさん、今日もおつかれさま。"></textarea>
@@ -144,8 +145,10 @@ const today=new Date();let TK=ds(today);
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=id=>document.getElementById(id);
 const words=["うれしい","ほっとした","たのしい","ありがたい","くやしい","さみしい","不安","イライラ","疲れた","モヤモヤ","かなしい","まだ許せない"];
-$("chips").innerHTML=words.map(w=>`<button type="button">${w}</button>`).join("");
-$("chips").onclick=e=>{if(e.target.tagName!=="BUTTON")return;const v=$("fe").value.trim();$("fe").value=v?v+"、"+e.target.textContent:e.target.textContent};
+$("chips").innerHTML=words.map(w=>`<button type="button">${w}</button>`).join("")+`<button type="button" data-other="1" style="border-style:dashed">その他（自分で書く）</button>`;
+$("chips").onclick=e=>{if(e.target.tagName!=="BUTTON")return;const f=$("fe"),v=f.value.trim();
+  if(e.target.dataset.other){f.value=v?v+"、":"";f.focus();f.setSelectionRange(f.value.length,f.value.length);$("feHint").textContent="上の欄に、いまの気持ちを自分のことばで書いてください";return}
+  f.value=v?v+"、"+e.target.textContent:e.target.textContent};
 $("todayTitle").textContent=`今日の3行（${today.getMonth()+1}月${today.getDate()}日）`;
 $("nm").value=db.name||"";
 function fillWord(){if(!$("wd").value&&$("nm").value.trim())$("wd").value=$("nm").value.trim()+"さん、"}
