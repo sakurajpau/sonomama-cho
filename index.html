@@ -17,7 +17,8 @@ main{max-width:560px;margin:0 auto;padding:16px}
 .how{background:var(--warm)}
 h2{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:19px;color:var(--navy);margin:0 0 8px}
 ol{padding-left:1.3em;margin:6px 0}
-.tabs{display:flex;gap:8px;margin-top:6px}
+.tabs{display:flex;gap:8px;margin-top:6px;position:sticky;top:0;z-index:5;background:var(--cream);padding:8px 0}
+.card{scroll-margin-top:76px}
 .tabs button{flex:1;padding:12px 6px;border:none;border-radius:10px;background:#fff;color:var(--navy);font-size:15px;font-weight:bold;cursor:pointer}
 .tabs button.on{background:var(--navy);color:var(--cream)}
 label{display:block;font-weight:bold;color:var(--navy);margin:14px 0 4px}
@@ -40,6 +41,12 @@ textarea{min-height:74px;resize:vertical}
 .entry p{margin:2px 0;white-space:pre-wrap}
 .note{font-size:13px;color:var(--gray)}
 .season{background:var(--cream);border-radius:10px;padding:10px;margin-top:10px}
+.daynav{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.daynav button,.sub{border:none;background:var(--warm);color:var(--navy);border-radius:8px;padding:10px 12px;font-size:15px;cursor:pointer;font-family:inherit}
+.daynav button:disabled{opacity:.4;cursor:default}
+.daynav input{flex:1;min-width:0;text-align:center;padding:9px 4px;border:1px solid #d8ccb4;border-radius:8px;font-size:16px;font-family:inherit;background:#fffdf8;color:var(--navy)}
+.sub{display:block;width:100%;margin-top:10px}
+.copybox pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:15px;margin:10px 0 0;padding:12px;background:#fffdf8;border:1px solid #d8ccb4;border-radius:8px;-webkit-user-select:text;user-select:text}
 .hide{display:none}
 footer{text-align:center;font-size:13px;color:var(--gray);padding:20px 16px 40px}
 footer a{color:var(--navy)}
@@ -57,7 +64,7 @@ footer a{color:var(--navy)}
     <p style="margin:4px 0">使ってくださって、ありがとうございました。<br>新しく書くことはできませんが、これまでに書いたものは、下のボタンで写してとっておけます。</p>
     <button class="save" onclick="copyAll(true)">書いたものを、まとめて写す</button>
     <div class="msg" id="msgE"></div>
-    <textarea id="endBox" class="hide" readonly style="margin-top:8px;min-height:160px"></textarea>
+    <div id="endBox" class="copybox hide"></div>
     <p class="note">これからのお知らせは、下の公式LINE「KoKoRo Being」でお届けしています。</p>
   </section>
   <section id="monthCard" class="card hide" style="border:2px solid var(--gold)">
@@ -68,15 +75,15 @@ footer a{color:var(--navy)}
       <button class="save" style="background:#fff;color:var(--navy);border:1px solid var(--navy)" onclick="monthLater()">今回はしない</button>
     </div>
     <div class="msg" id="msgM"></div>
-    <textarea id="monthBox" class="hide" readonly style="margin-top:8px;min-height:140px"></textarea>
+    <div id="monthBox" class="copybox hide"></div>
     <p class="note">写したものは、メモ帳やメールに貼りつけてとっておけます。読み返すときは、○×をつけずに「こんな月だったね」と眺めるだけで大丈夫です。</p>
   </section>
 
   <section class="card how">
     <h2>使い方</h2>
     <ol>
-      <li>下の「<b>毎日の3行</b>」に、今日のできごと・気持ち・自分への一言を書いて「しまう」を押します。</li>
-      <li>「<b>こよみ</b>」で、書いた日に印がつきます。日にちを押すと、その日の3行が読めます。</li>
+      <li>下の「<b>毎日の3行</b>」に、その日のできごと・気持ち・自分への一言を書いて「しまう」を押します。</li>
+      <li>「<b>こよみ</b>」で、書いた日に印がつきます。日にちを押すと、その日の3行が読めます。書きたすことも、書きなおすこともできます。</li>
       <li>使えるのは <b>2027年1月31日まで</b> です。</li>
       <li>月がかわって最初に開くと、「先月の分を写しておきますか？」と出ます。写してとっておくと安心です。</li>
       <li>「<b>今年のふりかえり</b>」は、12/26の会と同じ書き方を、おうちでもう一度できるページです。</li>
@@ -93,9 +100,12 @@ footer a{color:var(--navy)}
 
   <section id="p1" class="card">
     <h2 id="todayTitle">今日の3行</h2>
-    <label>1. 今日のできごと <small>（いいことも、そうでないことも）</small></label>
+    <div class="daynav"><button id="dPrev" onclick="moveDay(-1)">‹ 前の日</button><input type="date" id="dPick" aria-label="日にちをえらぶ" onchange="pickDay(this.value)"><button id="dNext" onclick="moveDay(1)">次の日 ›</button></div>
+    <button class="sub hide" id="dToday" >今日にもどる</button>
+    <p class="note" style="margin:4px 0 0">書きそびれた日は、日にちをえらんで書けます。</p>
+    <label>1. この日のできごと <small>（いいことも、そうでないことも）</small></label>
     <textarea id="ev" placeholder="例：会議で言いたいことが言えなかった。帰りに見た夕焼けがきれいだった。"></textarea>
-    <label>2. いまの気持ちを一語で <small>（ボタンから選ぶか、自分のことばで。いくつでも）</small></label>
+    <label>2. 気持ちを一語で <small>（ボタンから選ぶか、自分のことばで。いくつでも）</small></label>
     <input type="text" id="fe" placeholder="例：くやしい、ほっとした">
     <div class="chips" id="chips"></div>
     <p class="note" id="feHint" style="margin:4px 0 0"></p>
@@ -110,14 +120,14 @@ footer a{color:var(--navy)}
   <section id="p2" class="card hide">
     <div class="calnav"><button onclick="mv(-1)">‹ 前の月</button><h2 id="ym" style="margin:0"></h2><button onclick="mv(1)">次の月 ›</button></div>
     <div class="cal" id="cal"></div>
-    <div id="show"><p class="note" style="margin-top:12px">金色の日を押すと、その日の3行が読めます。</p></div>
+    <div id="show"><p class="note" style="margin-top:12px">日にちを押すと、読んだり書いたりできます。</p></div>
     <button class="save" style="background:var(--navy)" onclick="copyAll()">まとめて写す（メモ帳などにとっておく）</button>
     <div class="msg" id="msg2"></div>
-    <textarea id="allText" class="hide" readonly style="margin-top:8px;min-height:160px"></textarea>
+    <div id="allText" class="copybox hide"></div>
   </section>
 
   <section id="p3" class="card hide">
-    <h2>今年のふりかえり</h2>
+    <h2 id="yearTitle">今年のふりかえり</h2>
     <p class="note">季節ごとに、思い出したことをそのまま書きます。○×はつけません。</p>
     <div id="seasons"></div>
     <label>今年の自分へ、名前で一言</label>
@@ -126,6 +136,8 @@ footer a{color:var(--navy)}
     <textarea id="y_next" placeholder="例：朝、5分だけ自分のための時間がある。"></textarea>
     <button class="save" onclick="saveYear()">しまう</button>
     <div class="msg" id="msg3"></div>
+    <button class="sub" onclick="tab(1)">毎日の3行にもどる</button>
+    <button class="sub" onclick="tab(2)">こよみを見る</button>
   </section>
 </main>
 <footer>
@@ -149,22 +161,45 @@ $("chips").innerHTML=words.map(w=>`<button type="button">${w}</button>`).join(""
 $("chips").onclick=e=>{if(e.target.tagName!=="BUTTON")return;const f=$("fe"),v=f.value.trim();
   if(e.target.dataset.other){f.value=v?v+"、":"";f.focus();f.setSelectionRange(f.value.length,f.value.length);$("feHint").textContent="上の欄に、いまの気持ちを自分のことばで書いてください";return}
   f.value=v?v+"、"+e.target.textContent:e.target.textContent};
-$("todayTitle").textContent=`今日の3行（${today.getMonth()+1}月${today.getDate()}日）`;
 $("nm").value=db.name||"";
-function fillWord(){if(!$("wd").value&&$("nm").value.trim())$("wd").value=$("nm").value.trim()+"さん、"}
-$("nm").onchange=fillWord;
-const t=db.days[TK];
-if(t){$("ev").value=t.ev;$("fe").value=t.fe;$("wd").value=t.wd}else fillWord();
+let cur=TK;
+const md=k=>{const a=k.split("-");return `${+a[1]}月${+a[2]}日`};
+const pre=()=>{const n=$("nm").value.trim();return n?n+"さん、":""};
+function fillWord(){if(!$("wd").value)$("wd").value=pre()}
+$("nm").onchange=()=>{const n=$("nm").value.trim();fillWord();if(n!==db.name){db.name=n;save()}};
+function readDay(){const w=$("wd").value.trim();return {ev:$("ev").value.trim(),fe:$("fe").value.trim(),wd:w===pre().trim()?"":w}}
+const isEmpty=e=>!e.ev&&!e.fe&&!e.wd;
+function dayChanged(){const e=readDay(),o=db.days[cur]||{ev:"",fe:"",wd:""};return !isEmpty(e)&&(e.ev!==o.ev||e.fe!==o.fe||e.wd!==o.wd)}
+function goDay(k,m){
+  cur=k;const e=db.days[k]||{ev:"",fe:"",wd:""};
+  $("ev").value=e.ev;$("fe").value=e.fe;$("wd").value=e.wd;fillWord();
+  $("todayTitle").textContent=(k===TK?"今日の3行":"この日の3行")+`（${md(k)}）`;
+  $("dPick").value=k;$("dPick").max=TK;$("dNext").disabled=k>=TK;
+  $("dToday").classList.toggle("hide",k===TK);$("feHint").textContent="";$("msg1").textContent=m||"";
+}
+function keepDay(){if(new Date()>=END||!dayChanged())return "";const k=cur;db.days[k]=readDay();return save()?`${md(k)}の分は、しまいました。`:null}
+function leaveTo(k){const m=keepDay();if(m===null){$("dPick").value=cur;return}goDay(k,m)}
+function moveDay(n){const a=cur.split("-");const k=ds(new Date(+a[0],a[1]-1,+a[2]+n));if(k<=TK)leaveTo(k)}
+function pickDay(v){if(!v){$("dPick").value=cur;return}if(v>TK){$("dPick").value=cur;$("msg1").textContent="先の日にちは、その日になったら書けます。";return}leaveTo(v)}
+$("dToday").onclick=()=>leaveTo(TK);
+function editDay(k){leaveTo(k);tab(1);$("p1").scrollIntoView()}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)return;const n=ds(new Date());if(n===TK)return;
+  const was=cur===TK;TK=n;
+  if(was&&!dayChanged())goDay(TK);else{$("dPick").max=TK;$("dNext").disabled=cur>=TK;$("dToday").classList.toggle("hide",cur===TK);$("todayTitle").textContent=(cur===TK?"今日の3行":"この日の3行")+`（${md(cur)}）`}
+});
 function saveDay(){
   if(isOver())return;
-  const now=new Date();
-  if(ds(now)!==TK){TK=ds(now);$("todayTitle").textContent=`今日の3行（${now.getMonth()+1}月${now.getDate()}日）`;}
-  const e={ev:$("ev").value.trim(),fe:$("fe").value.trim(),wd:$("wd").value.trim()};
-  if(!e.ev&&!e.fe&&!e.wd){$("msg1").textContent="ひとことだけでも大丈夫です";return}
-  db.name=$("nm").value.trim();db.days[TK]=e;if(!save())return;
-  $("msg1").textContent="しまいました。紙を閉じるように、今日はここまで。";
+  const e=readDay();
+  if(isEmpty(e)){$("msg1").textContent="ひとことだけでも大丈夫です";return}
+  db.name=$("nm").value.trim();db.days[cur]=e;if(!save())return;
+  $("msg1").textContent=cur===TK?"しまいました。紙を閉じるように、今日はここまで。":`${md(cur)}の分を、しまいました。`;
 }
-function tab(n){[1,2,3].forEach(i=>{$("p"+i).classList.toggle("hide",i!==n);$("t"+i).classList.toggle("on",i===n)});if(n===2)drawCal()}
+function tab(n){
+  if(keepDay())$("msg1").textContent="しまいました。";
+  if(yearChanged()){db.year[YK]=readYear();if(save())$("msg3").textContent=`${YK}年のふりかえりを、しまいました。`}
+  [1,2,3].forEach(i=>{$("p"+i).classList.toggle("hide",i!==n);$("t"+i).classList.toggle("on",i===n)});if(n===2)drawCal();
+}
 let cy=today.getFullYear(),cm=today.getMonth();
 function mv(k){cm+=k;if(cm<0){cm=11;cy--}if(cm>11){cm=0;cy++}drawCal()}
 function drawCal(){
@@ -175,17 +210,27 @@ function drawCal(){
   for(let d=1;d<=n;d++){const k=`${cy}-${pad(cm+1)}-${pad(d)}`;h+=`<div class="d${db.days[k]?" has":""}${k===TK?" today":""}" onclick="showDay('${k}')">${d}</div>`}
   $("cal").innerHTML=h;
   const cnt=Object.keys(db.days).filter(k=>k.startsWith(`${cy}-${pad(cm+1)}`)).length;
-  $("show").innerHTML=`<p class="note" style="margin-top:12px">この月に書いた日：${cnt}日。金色の日を押すと、その日の3行が読めます。</p>`;
+  $("show").innerHTML=`<p class="note" style="margin-top:12px">この月に書いた日：${cnt}日。日にちを押すと、読んだり書いたりできます。</p>`;
 }
 function showDay(k){
   const e=db.days[k];const [y,m,d]=k.split("-");
-  $("show").innerHTML=e?`<div class="entry"><div class="date">${+m}月${+d}日</div><p>${esc(e.ev)}</p><p>気持ち：${esc(e.fe)}</p><p>${esc(e.wd)}</p></div><p class="note">読み返すときも、○×はつけずに「こんな日もあったね」と眺めるだけで大丈夫です。</p>`:`<p class="note" style="margin-top:12px">${+m}月${+d}日は、まだ書いていません。書かない日があっても大丈夫です。</p>`;
+  $("show").innerHTML=e?`<div class="entry"><div class="date">${+m}月${+d}日</div>${e.ev?`<p>${esc(e.ev)}</p>`:""}${e.fe?`<p>気持ち：${esc(e.fe)}</p>`:""}${e.wd?`<p>${esc(e.wd)}</p>`:""}</div><p class="note">読み返すときも、○×はつけずに「こんな日もあったね」と眺めるだけで大丈夫です。</p><button class="sub" onclick="editDay('${k}')">この日を書きなおす</button>`:k>TK?`<p class="note" style="margin-top:12px">${+m}月${+d}日は、その日になったら書けます。</p>`:`<p class="note" style="margin-top:12px">${+m}月${+d}日は、まだ書いていません。書かない日があっても大丈夫です。</p><button class="sub" onclick="editDay('${k}')">この日を書く</button>`;
 }
-function copyText(t,box,msg){
-  box.value=t;box.classList.remove("hide");
-  const done=()=>{msg.textContent="写しました。メモ帳やメールに貼りつけて、とっておけます。"};
-  const fail=()=>{box.focus();box.select();msg.textContent="下の文を長押しして、全部選んでコピーしてください。"};
-  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fail)}else{try{box.select();document.execCommand("copy")?done():fail()}catch(e){fail()}}
+function oldCopy(t){
+  const a=document.createElement("textarea");a.value=t;a.readOnly=true;a.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+  document.body.appendChild(a);let ok=false;
+  try{a.focus({preventScroll:true});a.select();a.setSelectionRange(0,t.length);ok=document.execCommand("copy")}catch(e){}
+  a.remove();return ok;
+}
+function copyText(t,box,msg,onClose){
+  box.innerHTML='<button class="sub">とじる</button><pre></pre>';
+  box.querySelector("pre").textContent=t;box.classList.remove("hide");
+  box.querySelector("button").onclick=()=>{box.classList.add("hide");box.innerHTML="";msg.textContent="";if(onClose)onClose()};
+  let end=false;
+  const done=()=>{end=true;if(box.classList.contains("hide"))return;msg.textContent="写しました。メモ帳やメールに貼りつけて、とっておけます。"};
+  const fail=()=>{if(!end&&!box.classList.contains("hide"))msg.textContent="自動で写せませんでした。下の文を長押しして、えらんでコピーしてください。"};
+  if(oldCopy(t)){done();return}
+  if(navigator.clipboard&&window.isSecureContext){msg.textContent="写しています…";setTimeout(fail,1500);navigator.clipboard.writeText(t).then(done,fail)}else fail();
 }
 function dayText(k){const e=db.days[k],[y,m,d]=k.split("-");return `${y}年${+m}月${+d}日\n`+(e.ev?e.ev+"\n":"")+(e.fe?"気持ち："+e.fe+"\n":"")+(e.wd?e.wd+"\n":"")+"\n"}
 const pm=new Date(today.getFullYear(),today.getMonth()-1,1);
@@ -199,7 +244,7 @@ if(db.asked!==NMK){
   }else{db.asked=NMK;save()}
 }
 function monthCopy(){
-  copyText(`そのまま帖　${pm.getFullYear()}年${pm.getMonth()+1}月\n\n`+pmDays.map(dayText).join(""),$("monthBox"),$("msgM"));
+  copyText(`そのまま帖　${pm.getFullYear()}年${pm.getMonth()+1}月\n\n`+pmDays.map(dayText).join(""),$("monthBox"),$("msgM"),()=>$("monthCard").classList.add("hide"));
   db.asked=NMK;save();
 }
 function monthLater(){db.asked=NMK;save();$("monthCard").classList.add("hide")}
@@ -225,12 +270,16 @@ if(today>=END){
   $("endCard").classList.remove("hide");
 }
 function isOver(){if(new Date()>=END){alert("使える期間は、2027年1月31日で終わりました。ページを開き直すと、書いたものを写すボタンが出ます。");return true}return false}
+function readYear(){const o={};S.forEach(([,k])=>{o[k+"e"]=$(k+"e").value.trim();o[k+"f"]=$(k+"f").value.trim()});o.word=$("y_word").value.trim();o.next=$("y_next").value.trim();return o}
+function yearChanged(){if(new Date()>=END)return false;const o=readYear(),b=db.year[YK]||{};return Object.values(o).some(Boolean)&&Object.keys(o).some(k=>o[k]!==(b[k]||""))}
 function saveYear(){
   if(isOver())return;
-  const o={};S.forEach(([,k])=>{o[k+"e"]=$(k+"e").value.trim();o[k+"f"]=$(k+"f").value.trim()});
-  o.word=$("y_word").value.trim();o.next=$("y_next").value.trim();
+  const o=readYear();
+  if(!Object.values(o).some(Boolean)){$("msg3").textContent="ひとことだけでも大丈夫です";return}
   db.year[YK]=o;if(!save())return;$("msg3").textContent=`${YK}年のふりかえりを、しまいました。`;
 }
+$("yearTitle").textContent=`${YK}年のふりかえり`;$("t3").textContent=YK===String(today.getFullYear())?"今年のふりかえり":`${YK}年のふりかえり`;
+goDay(TK);
 </script>
 </body>
 </html>
